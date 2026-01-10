@@ -8,7 +8,6 @@
         body { font-family: Arial, sans-serif; background-color: #f4f4f4; text-align: center; }
         h2 { margin-bottom: 20px; }
         #container { width: 300px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); }
-        #resultCanvas { display: block; margin: 15px auto 0; background: #fafafa; border: 1px solid #eee; border-radius: 8px; }
         .task { display: flex; align-items: center; justify-content: space-between; flex-direction: column; padding: 10px; border-bottom: 1px solid #ddd; transition: background 0.3s; }
         .task.checked { background-color: #dff0d8; }
         .task input[type="checkbox"] { margin-right: 10px; }
@@ -24,7 +23,6 @@
     <div id="container">
         <h2>日常チェックリスト</h2>
         <div id="taskList"></div>
-        <canvas id="resultCanvas" width="260" height="140" aria-label="チェック結果"></canvas>
         <input type="text" id="newTask" placeholder="新しい項目を追加">
         <button onclick="addTask()">追加</button>
         <button onclick="uncheckAll()">全てのチェックをオフ</button>
@@ -78,57 +76,6 @@
                 div.appendChild(timestamp);
                 taskList.appendChild(div);
             });
-            drawResultCanvas(tasks);
-        }
-
-        function drawResultCanvas(tasks) {
-            const canvas = document.getElementById("resultCanvas");
-            const ctx = canvas.getContext("2d");
-            const total = tasks.length;
-            const checkedCount = tasks.filter(task => task.checked).length;
-            const completionRate = total ? checkedCount / total : 0;
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            const centerX = canvas.width / 2;
-            const centerY = 60;
-            const radius = 45;
-
-            ctx.beginPath();
-            ctx.moveTo(centerX, centerY);
-            ctx.fillStyle = "#e6e6e6";
-            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
-            ctx.fill();
-
-            if (completionRate > 0) {
-                ctx.beginPath();
-                ctx.moveTo(centerX, centerY);
-                ctx.fillStyle = "#4caf50";
-                ctx.arc(
-                    centerX,
-                    centerY,
-                    radius,
-                    -Math.PI / 2,
-                    -Math.PI / 2 + Math.PI * 2 * completionRate
-                );
-                ctx.fill();
-            }
-
-            ctx.beginPath();
-            ctx.fillStyle = "#ffffff";
-            ctx.arc(centerX, centerY, radius * 0.6, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = "#333";
-            ctx.font = "bold 14px Arial";
-            ctx.textAlign = "center";
-            ctx.fillText(`${checkedCount}/${total} 完了`, centerX, centerY + 5);
-
-            ctx.font = "12px Arial";
-            ctx.fillStyle = "#666";
-            ctx.fillText(`達成率: ${Math.round(completionRate * 100)}%`, centerX, centerY + 30);
         }
         
         function toggleTask(index) {
